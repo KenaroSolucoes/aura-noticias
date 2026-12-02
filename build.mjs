@@ -1,6 +1,6 @@
-// Gerador do site estático de notícias do AuraComex.
-// Lê content/*.md e escreve dist/noticias/... (HTML, sitemap, RSS e noticias.json).
-// Sem dependências: roda com Node 18+.
+// Gerador do portal estático de notícias do AuraComex.
+// Lê content/*.md e escreve dist/noticias/... (home paginada, categorias, busca,
+// artigos, sitemap, RSS, noticias.json e search-index.json). Sem dependências: Node 18+.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,8 @@ const SITE = 'https://auracomex.app';
 const BASE = '/noticias';
 const NOME = 'Notícias de comércio exterior | AuraComex';
 const SLOGAN = 'Quem move o comex, move com Aura.';
+const EMAIL = 'contato@auracomex.app';
+const PER = 10; // notícias por página na home
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const contentDir = path.join(root, 'content');
@@ -16,12 +18,14 @@ const dist = path.join(root, 'dist');
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
+const slugify = (s) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const dataBR = (d) =>
   new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(d + 'T12:00:00Z'),
   );
 
+// ---------- leitura do conteúdo ----------
 function parse(file) {
   const raw = fs.readFileSync(path.join(contentDir, file), 'utf8').replace(/\r\n/g, '\n');
   const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -36,6 +40,7 @@ function parse(file) {
     if (!meta[k]) throw new Error(`Campo "${k}" faltando em ${file}`);
   }
   meta.slug = file.replace(/\.md$/, '');
+  meta.cat = slugify(meta.categoria);
   meta.body = m[2].trim();
   return meta;
 }
@@ -88,36 +93,209 @@ function md(body) {
   return out.join('\n');
 }
 
+// ---------- capas geradas (sem fotos de terceiros) ----------
+const COVERS = {
+  licenciamento: ['#0b1f3a', '#1d6fa5', 'doc'],
+  duimp: ['#0b1f3a', '#0e8aa6', 'docs'],
+  'regimes-aduaneiros': ['#1b2a4e', '#4a7fc1', 'house'],
+  'balanca-comercial': ['#0b2e2b', '#19a98a', 'bars'],
+  portos: ['#0b2a4a', '#19c3e6', 'ship'],
+  frete: ['#1c2541', '#5b8def', 'box'],
+  tributacao: ['#3a230b', '#e08a2e', 'pct'],
+  'acordos-comerciais': ['#0b1f3a', '#2aa6a0', 'globe'],
+};
+const GLYPH = {
+  doc: '<path d="M24 10h36l16 16v64H24z"/><path d="M60 10v16h16"/><path d="M36 48h28M36 60h28M36 72h18"/>',
+  docs: '<path d="M34 8h30l14 14v52H34z"/><path d="M64 8v14h14"/><path d="M22 22v68h44"/><path d="M44 44h24M44 56h24"/>',
+  house: '<path d="M10 44 50 14l40 30"/><path d="M18 40v46h64V40"/><path d="M40 86V58h20v28"/>',
+  bars: '<path d="M14 88h74"/><path d="M24 88V56M44 88V36M64 88V48M84 88V22"/>',
+  ship: '<path d="M8 62h84l-12 22H22z"/><path d="M26 62V44h16v18M46 62V36h16v26M66 62V48h12v14"/>',
+  box: '<rect x="12" y="26" width="76" height="52" rx="3"/><path d="M28 26v52M44 26v52M60 26v52M76 26v52"/>',
+  pct: '<circle cx="30" cy="30" r="10"/><circle cx="70" cy="70" r="10"/><path d="M78 20 22 80"/>',
+  globe: '<circle cx="50" cy="50" r="38"/><path d="M12 50h76"/><ellipse cx="50" cy="50" rx="18" ry="38"/><path d="M20 30q30 10 60 0M20 70q30-10 60 0"/>',
+};
+let coverN = 0;
+function cover(cat, label) {
+  const [a, b, g] = COVERS[cat] || ['#0b1f3a', '#13315c', 'globe'];
+  const id = 'g' + ++coverN;
+  return `<svg class="cv" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="640" height="360" fill="url(#${id})"/><circle cx="560" cy="50" r="150" fill="#fff" opacity=".06"/><circle cx="80" cy="330" r="130" fill="#fff" opacity=".05"/><g transform="translate(250 90) scale(1.4)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92">${GLYPH[g]}</g></svg>`;
+}
+
+// ---------- visual ----------
 const CSS = `
-:root{--navy:#0b1f3a;--navy2:#13315c;--cyan:#19c3e6;--bg:#f4f7fb;--ink:#14213d;--mut:#5b6b82;--line:#dbe3ee}
+:root{--navy:#0b1f3a;--navy2:#13315c;--cyan:#19c3e6;--bg:#f4f7fb;--ink:#14213d;--mut:#5b6b82;--line:#dbe3ee;--w:1140px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Ubuntu,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Ubuntu,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:#0a6fa3}
-header.top{background:var(--navy);color:#fff}
-header.top .in{max-width:880px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header.top a{color:#fff;text-decoration:none}
-.brand{font-weight:700;font-size:22px;letter-spacing:.2px}
-.brand span{color:var(--cyan)}
-nav a{margin-left:18px;font-size:15px;opacity:.9}
-main{max-width:880px;margin:0 auto;padding:28px 20px 56px}
-h1{font-size:30px;line-height:1.25;margin:.2em 0 .4em;color:var(--navy)}
-h2{font-size:21px;margin:1.6em 0 .4em;color:var(--navy2)}
-.lead{color:var(--mut);margin:0 0 24px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 14px}
-.card h2{margin:6px 0 6px;font-size:19px}
-.card h2 a{text-decoration:none;color:var(--navy)}
-.card p{margin:0;color:var(--mut);font-size:15.5px}
-.meta{font-size:13.5px;color:var(--mut)}
-.chip{display:inline-block;background:#e3f6fb;color:#06617a;border-radius:99px;padding:1px 10px;font-size:12.5px;margin-right:8px}
-article ul,article ol{padding-left:22px}
-.src{background:#fff;border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:8px;padding:12px 16px;margin:28px 0;font-size:15.5px}
-.cta{background:var(--navy);color:#fff;border-radius:12px;padding:22px;margin:32px 0}
-.cta a.b{display:inline-block;background:var(--cyan);color:var(--navy);font-weight:700;text-decoration:none;border-radius:8px;padding:10px 18px;margin-top:10px}
-.aviso{font-size:13.5px;color:var(--mut);margin-top:24px}
-footer{border-top:1px solid var(--line);padding:22px 20px;text-align:center;color:var(--mut);font-size:14px}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 20px}
+.ticker{display:none;border-bottom:1px solid var(--line);font-size:13px;background:#fff}.ticker.on{display:block}
+.ticker .wrap{display:flex;gap:0;min-height:36px;align-items:center;flex-wrap:wrap}
+.tk{padding:6px 18px 6px 0;margin-right:18px;border-right:1px solid var(--line);white-space:nowrap}
+.tk:last-child{border:0}
+.tk b{font-size:12px;letter-spacing:.3px;margin-right:6px}
+.pill{font-style:normal;background:var(--navy2);color:#fff;border-radius:99px;padding:1px 9px;font-size:11.5px;margin:0 4px 0 6px}
+.tk small{color:var(--mut);margin-left:6px}
+.bar2{border-bottom:1px solid var(--line);background:#fff}
+.bar2 .wrap{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.bar2 a{font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;text-decoration:none;padding:7px 14px;border-radius:3px}
+.bar2 a.c{background:#eef2f7;color:var(--ink)}
+.bar2 a.p{background:var(--cyan);color:var(--navy);font-weight:700}
+.logo{padding:22px 0 18px}
+.logo a{text-decoration:none;display:inline-flex;align-items:center;gap:16px;color:var(--navy)}
+.mark{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));display:grid;place-items:center}
+.mark svg{width:44px;height:44px}
+.logo .t1{font-size:38px;font-weight:700;line-height:1;letter-spacing:-.5px;display:block}
+.logo .t1 span{color:#0aa7c9}
+.logo .t2{font-size:16px;color:var(--mut);display:block;margin-top:6px}
+nav.menu{background:var(--navy)}
+nav.menu .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav.menu ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap}
+nav.menu li a{display:block;color:#fff;text-decoration:none;font-size:14.5px;font-weight:700;padding:16px 16px}
+nav.menu li a:hover,nav.menu li a.on{color:var(--cyan)}
+.sf{display:flex}
+.sf input{border:0;background:#1b3558;color:#fff;padding:10px 14px;border-radius:4px 0 0 4px;font:inherit;font-size:14px;min-width:0;width:100%}
+.sf input::placeholder{color:#a9bad1}
+.sf button{border:0;background:var(--cyan);color:var(--navy);padding:0 14px;border-radius:0 4px 4px 0;cursor:pointer;display:grid;place-items:center}
+.sf button svg{width:18px;height:18px}
+nav.menu .sf{width:260px;margin:8px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:44px;padding-top:30px;padding-bottom:56px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.sec{font-size:17px;font-weight:700;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid var(--line);position:relative}
+.sec::after{content:"";position:absolute;left:0;bottom:-1px;width:32px;height:3px;background:var(--cyan)}
+.post{display:grid;grid-template-columns:340px 1fr;gap:26px;margin:0 0 34px}
+@media(max-width:640px){.post{grid-template-columns:1fr;gap:14px}}
+.th{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:2px;background:var(--navy)}
+.cv{width:100%;height:100%;display:block}
+.bd{position:absolute;left:0;top:14px;background:var(--cyan);color:var(--navy);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:4px 12px}
+.post h2{font-size:25px;line-height:1.25;margin:0 0 10px}
+.post h2 a{color:var(--navy);text-decoration:none}
+.post h2 a:hover{color:#0a6fa3}
+.by{font-size:11.5px;letter-spacing:.3px;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.by b{color:#0a6fa3}
+.ex{color:var(--mut);font-size:15px;margin:0 0 14px}
+.rm{display:inline-block;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;padding:9px 18px}
+.rm:hover{border-color:var(--cyan)}
+.pager{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.pager a,.pager span{border:1px solid var(--line);padding:8px 14px;font-size:14px;text-decoration:none;color:var(--ink)}
+.pager .cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+.side .w{margin:0 0 38px}
+.side .sec{font-size:16px}
+.side .sf input{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.side .sf input::placeholder{color:#8a97aa}
+.side p{font-size:14.5px;color:var(--mut);margin:0}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.rank li:last-child{border:0}
+.rank .n{flex:none;width:36px;height:36px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;font-style:italic;font-size:15px;color:var(--mut)}
+.rank a{color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.4}
+.rank a:hover{color:#0a6fa3}
+.top1 .th{aspect-ratio:16/8;margin-bottom:12px}
+.top1 a.tt{font-size:18px;font-weight:700;line-height:1.3;color:var(--navy);text-decoration:none}
+.cats{list-style:none;margin:0;padding:0}
+.cats li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cats a{color:var(--navy);font-weight:700;text-transform:uppercase;text-decoration:none;font-size:13.5px}
+.cats span{color:var(--mut)}
+.box{background:var(--navy);color:#fff;border-radius:10px;padding:22px}
+.box a.b{display:inline-block;background:var(--cyan);color:var(--navy);font-weight:700;text-decoration:none;border-radius:6px;padding:10px 18px;margin-top:12px}
+.crumb{font-size:13px;color:var(--mut);margin:0 0 14px}
+.crumb a{color:var(--mut)}
+article.a h1{font-size:34px;line-height:1.2;margin:.1em 0 .35em;color:var(--navy)}
+article.a .lead{font-size:19px;color:var(--mut);margin:0 0 22px}
+article.a .th{aspect-ratio:16/8;margin:0 0 26px}
+article.a h2{font-size:22px;margin:1.6em 0 .4em;color:var(--navy2)}
+article.a ul,article.a ol{padding-left:22px}
+.src{border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:6px;padding:12px 16px;margin:28px 0;font-size:15px;background:var(--bg)}
+.share{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.share a{background:#eef2f7;color:var(--ink);text-decoration:none;font-size:13px;padding:8px 14px;border-radius:4px}
+.aviso{font-size:13px;color:var(--mut);margin:22px 0}
+.rel{margin-top:34px}
+.rel .post{margin-bottom:22px}
+footer{background:var(--navy);color:#cbd6e6;padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:#fff}
 `;
 
-function layout({ title, desc, path: p, body, jsonld, type = 'website' }) {
+const SEARCH_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
+
+const LOGO_SVG =
+  '<svg viewBox="0 0 48 48" fill="none" stroke="#19c3e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M6 24h36"/><ellipse cx="24" cy="24" rx="8" ry="18"/><path d="M10 14q14 6 28 0M10 34q14-6 28 0"/></svg>';
+
+// Cotação PTAX (Banco Central) carregada no navegador; se falhar, a barra fica escondida.
+const TICKER_JS = String.raw`(function(){
+function f(d){var m=('0'+(d.getMonth()+1)).slice(-2),x=('0'+d.getDate()).slice(-2);return m+'-'+x+'-'+d.getFullYear()}
+var e=new Date(),s=new Date(e.getTime()-10*864e5);
+var base='https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/';
+var q='&$orderby=dataHoraCotacao%20desc&$top=1&$format=json';
+function br(n){return 'R$ '+Number(n).toFixed(4).replace('.',',')}
+function go(url,id){fetch(url).then(function(r){return r.json()}).then(function(j){
+var v=j.value&&j.value[0];if(!v)return;
+document.getElementById(id+'-v').textContent=br(v.cotacaoVenda);
+document.getElementById(id+'-c').textContent=br(v.cotacaoCompra);
+document.getElementById(id).hidden=false;document.querySelector('.ticker').className='ticker on';
+}).catch(function(){})}
+var ini="@dataInicial='"+f(s)+"'&@dataFinalCotacao='"+f(e)+"'";
+go(base+'CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?'+ini+q,'usd');
+go(base+"CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@moeda='EUR'&"+ini+q,'eur');
+})();`;
+
+let ALL = []; // preenchido no build
+let CATS = []; // [{cat, nome, n}]
+
+function head({ active }) {
+  const menu = [
+    `<li><a href="${BASE}/"${active === 'home' ? ' class="on"' : ''}>Home</a></li>`,
+    ...CATS.map(
+      (c) => `<li><a href="${BASE}/categoria/${c.cat}/"${active === c.cat ? ' class="on"' : ''}>${esc(c.nome)}</a></li>`,
+    ),
+  ].join('');
+  return `<div class="ticker"><div class="wrap">
+<span class="tk" id="usd" hidden><b>DÓLAR (PTAX)</b><i class="pill">Venda</i><span id="usd-v"></span><i class="pill">Compra</i><span id="usd-c"></span></span>
+<span class="tk" id="eur" hidden><b>EURO (PTAX)</b><i class="pill">Venda</i><span id="eur-v"></span><i class="pill">Compra</i><span id="eur-c"></span></span>
+</div></div>
+<div class="bar2"><div class="wrap"><a class="c" href="mailto:${EMAIL}">Contato</a><a class="p" href="${SITE}">Conheça o AuraComex</a></div></div>
+<div class="wrap logo"><a href="${BASE}/"><span class="mark">${LOGO_SVG}</span><span><span class="t1">Aura<span>Comex</span> Notícias</span><span class="t2">Comércio exterior, com o que muda na prática</span></span></a></div>
+<nav class="menu"><div class="wrap"><ul>${menu}</ul>
+<form class="sf" action="${BASE}/busca/" method="get" role="search"><input type="search" name="q" placeholder="Buscar…" aria-label="Buscar notícias"><button type="submit" aria-label="Buscar">${SEARCH_SVG}</button></form>
+</div></nav>`;
+}
+
+function card(it) {
+  const url = `${BASE}/${it.slug}/`;
+  return `<article class="post">
+<a class="th" href="${url}" tabindex="-1" aria-hidden="true">${cover(it.cat, it.categoria)}<span class="bd">${esc(it.categoria)}</span></a>
+<div class="tx">
+<h2><a href="${url}">${esc(it.titulo)}</a></h2>
+<p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
+<p class="ex">${esc(it.resumo)}</p>
+<a class="rm" href="${url}">Leia mais</a>
+</div>
+</article>`;
+}
+
+function sidebar() {
+  const top = ALL.slice(0, 5);
+  const first = top[0];
+  const rankFirst = first
+    ? `<li class="top1" style="display:block;border:0;padding:0 0 14px"><a class="th" href="${BASE}/${first.slug}/" tabindex="-1" aria-hidden="true">${cover(first.cat, first.categoria)}<span class="bd">${esc(first.categoria)}</span></a><a class="tt" href="${BASE}/${first.slug}/">${esc(first.titulo)}</a></li>`
+    : '';
+  const rest = top
+    .slice(1)
+    .map(
+      (it, i) =>
+        `<li><span class="n">0${i + 2}</span><a href="${BASE}/${it.slug}/">${esc(it.titulo)}</a></li>`,
+    )
+    .join('');
+  return `<aside class="side">
+<section class="w"><h3 class="sec">Pesquisar</h3><form class="sf" action="${BASE}/busca/" method="get" role="search"><input type="search" name="q" placeholder="Buscar notícias…" aria-label="Buscar notícias"><button type="submit" aria-label="Buscar">${SEARCH_SVG}</button></form></section>
+<section class="w"><h3 class="sec">Quem somos</h3><p>Notícias de comércio exterior com o que muda na prática, de segunda a sexta. Resumimos comunicados do Siscomex, regras de importação e exportação, Duimp, licenciamento e números do comércio, sempre com link para a fonte oficial. Um serviço do AuraComex, o sistema de gestão de frete e comex da Kenaro.</p></section>
+<section class="w"><h3 class="sec">Em destaque</h3><ul class="rank">${rankFirst}${rest}</ul></section>
+<section class="w"><h3 class="sec">Categorias</h3><ul class="cats">${CATS.map((c) => `<li><a href="${BASE}/categoria/${c.cat}/">${esc(c.nome)}</a><span>(${c.n})</span></li>`).join('')}</ul></section>
+<section class="w box"><strong>Seus processos de importação e exportação em um só lugar.</strong><br>${esc(SLOGAN)}<br><a class="b" href="${SITE}">Conheça o AuraComex</a></section>
+</aside>`;
+}
+
+function page({ title, desc, path: p, main, jsonld, type = 'website', active = 'home', noindex = false, extraHead = '', script = '' }) {
   const url = SITE + p;
   return `<!doctype html>
 <html lang="pt-BR">
@@ -126,31 +304,34 @@ function layout({ title, desc, path: p, body, jsonld, type = 'website' }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="${noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="application/rss+xml" title="${esc(NOME)}" href="${SITE}${BASE}/rss.xml">
 <meta property="og:type" content="${type}">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="AuraComex">
+<meta property="og:site_name" content="AuraComex Notícias">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>${CSS}</style>
+${extraHead}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head>
 <body>
-<header class="top"><div class="in">
-<a class="brand" href="${SITE}">Aura<span>Comex</span></a>
-<nav><a href="${BASE}/">Notícias</a><a href="${SITE}">Conheça o Aura</a></nav>
-</div></header>
+${head({ active })}
+<div class="wrap layout">
 <main>
-${body}
+${main}
 </main>
-<footer>${esc(SLOGAN)}<br>© AuraComex, um produto Kenaro Soluções Ltda.</footer>
+${sidebar()}
+</div>
+<footer><div class="wrap"><div><strong>AuraComex Notícias</strong><br>${esc(SLOGAN)}</div><div>© AuraComex, um produto Kenaro Soluções Ltda.<br><a href="${SITE}">auracomex.app</a> · <a href="${BASE}/rss.xml">RSS</a> · <a href="mailto:${EMAIL}">${EMAIL}</a></div></div></footer>
+<script>${TICKER_JS}</script>
+${script}
 </body>
 </html>
 `;
@@ -162,83 +343,175 @@ const write = (rel, content) => {
   fs.writeFileSync(f, content);
 };
 
-// ---- build ----
+function pager(cur, total, hrefOf) {
+  if (total < 2) return '';
+  const parts = [];
+  if (cur > 1) parts.push(`<a href="${hrefOf(cur - 1)}" rel="prev">&larr; Anteriores</a>`);
+  for (let n = 1; n <= total; n++) parts.push(n === cur ? `<span class="cur">${n}</span>` : `<a href="${hrefOf(n)}">${n}</a>`);
+  if (cur < total) parts.push(`<a href="${hrefOf(cur + 1)}" rel="next">Próximas &rarr;</a>`);
+  return `<nav class="pager" aria-label="Paginação">${parts.join('')}</nav>`;
+}
+
+// ---------- build ----------
 fs.rmSync(dist, { recursive: true, force: true });
-const items = fs
+ALL = fs
   .readdirSync(contentDir)
   .filter((f) => f.endsWith('.md'))
   .map(parse)
   .sort((a, b) => (a.data === b.data ? b.slug.localeCompare(a.slug) : b.data.localeCompare(a.data)));
 
-for (const it of items) {
+const catMap = new Map();
+for (const it of ALL) {
+  const c = catMap.get(it.cat) || { cat: it.cat, nome: it.categoria, n: 0 };
+  c.n++;
+  catMap.set(it.cat, c);
+}
+CATS = [...catMap.values()].sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'));
+
+// Home paginada
+const totalPages = Math.max(1, Math.ceil(ALL.length / PER));
+const homeHref = (n) => (n === 1 ? `${BASE}/` : `${BASE}/pagina/${n}/`);
+for (let n = 1; n <= totalPages; n++) {
+  const slice = ALL.slice((n - 1) * PER, n * PER);
+  write(
+    n === 1 ? `${BASE}/index.html` : `${BASE}/pagina/${n}/index.html`,
+    page({
+      title: n === 1 ? NOME : `Notícias, página ${n} | AuraComex`,
+      desc: 'Notícias de comércio exterior: comunicados do Siscomex, regras de importação, Duimp, licenciamento e balança comercial, com o que muda na prática.',
+      path: homeHref(n),
+      active: 'home',
+      main: `<h1 class="sec">Últimos posts</h1>
+${slice.map(card).join('\n')}
+${pager(n, totalPages, homeHref)}`,
+      jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: NOME, url: SITE + homeHref(n), inLanguage: 'pt-BR' },
+    }),
+  );
+}
+
+// Categorias
+for (const c of CATS) {
+  const list = ALL.filter((i) => i.cat === c.cat);
+  write(
+    `${BASE}/categoria/${c.cat}/index.html`,
+    page({
+      title: `${c.nome}: notícias de comércio exterior | AuraComex`,
+      desc: `Notícias de ${c.nome.toLowerCase()} no comércio exterior, com o que muda na prática.`,
+      path: `${BASE}/categoria/${c.cat}/`,
+      active: c.cat,
+      main: `<h1 class="sec">${esc(c.nome)}</h1>
+${list.map(card).join('\n')}`,
+    }),
+  );
+}
+
+// Artigos
+for (const it of ALL) {
   const p = `${BASE}/${it.slug}/`;
-  const jsonld = {
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: it.titulo,
-    description: it.resumo,
-    datePublished: it.data,
-    dateModified: it.data,
-    inLanguage: 'pt-BR',
-    articleSection: it.categoria,
-    mainEntityOfPage: SITE + p,
-    isBasedOn: it.fonte_url,
-    author: { '@type': 'Organization', name: 'AuraComex', url: SITE },
-    publisher: { '@type': 'Organization', name: 'AuraComex', url: SITE },
-  };
-  const body = `<article>
-<p class="meta"><span class="chip">${esc(it.categoria)}</span>${esc(dataBR(it.data))}</p>
+  const same = ALL.filter((x) => x.cat === it.cat && x.slug !== it.slug);
+  const rel = [...same, ...ALL.filter((x) => x.cat !== it.cat && x.slug !== it.slug)].slice(0, 3);
+  const shareUrl = encodeURIComponent(SITE + p);
+  const shareTxt = encodeURIComponent(it.titulo);
+  const jsonld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: it.titulo,
+      description: it.resumo,
+      datePublished: it.data,
+      dateModified: it.data,
+      inLanguage: 'pt-BR',
+      articleSection: it.categoria,
+      mainEntityOfPage: SITE + p,
+      isBasedOn: it.fonte_url,
+      author: { '@type': 'Organization', name: 'AuraComex', url: SITE },
+      publisher: { '@type': 'Organization', name: 'AuraComex', url: SITE },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Notícias', item: `${SITE}${BASE}/` },
+        { '@type': 'ListItem', position: 2, name: it.categoria, item: `${SITE}${BASE}/categoria/${it.cat}/` },
+        { '@type': 'ListItem', position: 3, name: it.titulo, item: SITE + p },
+      ],
+    },
+  ];
+  write(
+    `${BASE}/${it.slug}/index.html`,
+    page({
+      title: `${it.titulo} | AuraComex`,
+      desc: it.resumo,
+      path: p,
+      type: 'article',
+      active: it.cat,
+      jsonld,
+      main: `<p class="crumb"><a href="${BASE}/">Notícias</a> &rsaquo; <a href="${BASE}/categoria/${it.cat}/">${esc(it.categoria)}</a></p>
+<article class="a">
 <h1>${esc(it.titulo)}</h1>
+<p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
+<div class="th">${cover(it.cat, it.categoria)}<span class="bd">${esc(it.categoria)}</span></div>
 <p class="lead">${esc(it.resumo)}</p>
 ${md(it.body)}
 <div class="src"><strong>Fonte:</strong> <a href="${esc(it.fonte_url)}" rel="noopener">${esc(it.fonte)}</a>. Confira sempre o texto original antes de agir.</div>
-</article>
-<div class="cta"><strong>Gerencie seus processos de importação e exportação em um só lugar.</strong><br>${esc(SLOGAN)}<br><a class="b" href="${SITE}">Conheça o AuraComex</a></div>
+<div class="share"><a href="https://wa.me/?text=${shareTxt}%20${shareUrl}" rel="noopener">Enviar no WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" rel="noopener">Compartilhar no LinkedIn</a></div>
 <p class="aviso">Conteúdo informativo, resumido pela equipe AuraComex a partir da fonte indicada. Não substitui a consulta ao texto oficial nem a orientação de um profissional habilitado.</p>
-<p><a href="${BASE}/">&larr; Todas as notícias</a></p>`;
-  write(`${BASE}/${it.slug}/index.html`, layout({ title: `${it.titulo} | AuraComex`, desc: it.resumo, path: p, body, jsonld, type: 'article' }));
+</article>
+${rel.length ? `<section class="rel"><h2 class="sec">Leia também</h2>${rel.map(card).join('\n')}</section>` : ''}`,
+    }),
+  );
 }
 
-const listHtml = items
-  .map(
-    (it) => `<div class="card">
-<div class="meta"><span class="chip">${esc(it.categoria)}</span>${esc(dataBR(it.data))} · ${esc(it.fonte)}</div>
-<h2><a href="${BASE}/${it.slug}/">${esc(it.titulo)}</a></h2>
-<p>${esc(it.resumo)}</p>
-</div>`,
-  )
-  .join('\n');
+// Busca (no navegador, sobre search-index.json)
+const SEARCH_JS = String.raw`(function(){
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+var p=new URLSearchParams(location.search).get('q')||'';
+var inp=document.getElementById('q');inp.value=p;
+var out=document.getElementById('res');
+var terms=norm(p).split(/\s+/).filter(Boolean);
+if(!terms.length){out.innerHTML='<p>Digite um termo para buscar.</p>';return}
+fetch('/noticias/search-index.json').then(function(r){return r.json()}).then(function(list){
+var hits=list.filter(function(x){var t=norm(x.titulo+' '+x.resumo+' '+x.categoria);return terms.every(function(w){return t.indexOf(w)>-1})});
+out.innerHTML=hits.length?hits.map(function(x){return '<article class="post" style="display:block"><h2><a href="'+esc(x.url)+'">'+esc(x.titulo)+'</a></h2><p class="by">'+esc(x.categoria)+' · '+esc(x.data_fmt)+'</p><p class="ex">'+esc(x.resumo)+'</p></article>'}).join(''):'<p>Nada encontrado para "'+esc(p)+'".</p>';
+}).catch(function(){out.innerHTML='<p>Não foi possível carregar a busca agora.</p>'});
+})();`;
 write(
-  `${BASE}/index.html`,
-  layout({
-    title: NOME,
-    desc: 'Notícias de comércio exterior: comunicados do Siscomex, regras de importação, Duimp, licenciamento e balança comercial, com o que muda na prática.',
-    path: `${BASE}/`,
-    body: `<h1>Notícias de comércio exterior</h1>
-<p class="lead">Comunicados do Siscomex, regras de importação e exportação, Duimp, licenciamento e números do comércio, com o que muda na prática. Atualizado de segunda a sexta.</p>
-${listHtml}
-<p class="aviso">Conteúdo informativo, resumido a partir das fontes indicadas em cada notícia. Confira sempre o texto oficial.</p>`,
-    jsonld: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: NOME,
-      url: `${SITE}${BASE}/`,
-      inLanguage: 'pt-BR',
-    },
+  `${BASE}/busca/index.html`,
+  page({
+    title: 'Buscar notícias | AuraComex',
+    desc: 'Busque notícias de comércio exterior no AuraComex.',
+    path: `${BASE}/busca/`,
+    noindex: true,
+    active: '',
+    main: `<h1 class="sec">Buscar notícias</h1>
+<form class="sf" action="${BASE}/busca/" method="get" role="search" style="margin-bottom:26px"><input id="q" type="search" name="q" style="background:#fff;border:1px solid var(--line);color:var(--ink)" placeholder="Buscar notícias…" aria-label="Buscar"><button type="submit" aria-label="Buscar">${SEARCH_SVG}</button></form>
+<div id="res"></div>`,
+    script: `<script>${SEARCH_JS}</script>`,
   }),
 );
+write(
+  `${BASE}/search-index.json`,
+  JSON.stringify(
+    ALL.map((it) => ({ titulo: it.titulo, resumo: it.resumo, categoria: it.categoria, data: it.data, data_fmt: dataBR(it.data), url: `${BASE}/${it.slug}/` })),
+  ),
+);
 
-const lastmod = items[0]?.data;
+// Sitemap, RSS e índice para o Aura
+const lastmod = ALL[0]?.data;
+const urls = [
+  { loc: `${SITE}${BASE}/`, lastmod },
+  ...Array.from({ length: totalPages - 1 }, (_, i) => ({ loc: `${SITE}${homeHref(i + 2)}`, lastmod })),
+  ...CATS.map((c) => ({ loc: `${SITE}${BASE}/categoria/${c.cat}/`, lastmod: ALL.find((i) => i.cat === c.cat).data })),
+  ...ALL.map((it) => ({ loc: `${SITE}${BASE}/${it.slug}/`, lastmod: it.data })),
+];
 write(
   `${BASE}/sitemap.xml`,
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>${SITE}${BASE}/</loc><lastmod>${lastmod}</lastmod></url>
-${items.map((it) => `<url><loc>${SITE}${BASE}/${it.slug}/</loc><lastmod>${it.data}</lastmod></url>`).join('\n')}
+${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join('\n')}
 </urlset>
 `,
 );
-
 write(
   `${BASE}/rss.xml`,
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -247,23 +520,20 @@ write(
 <link>${SITE}${BASE}/</link>
 <description>Notícias de comércio exterior com o que muda na prática.</description>
 <language>pt-BR</language>
-${items
-  .slice(0, 30)
+${ALL.slice(0, 30)
   .map(
-    (it) => `<item><title>${esc(it.titulo)}</title><link>${SITE}${BASE}/${it.slug}/</link><guid>${SITE}${BASE}/${it.slug}/</guid><pubDate>${new Date(it.data + 'T12:00:00Z').toUTCString()}</pubDate><description>${esc(it.resumo)}</description></item>`,
+    (it) => `<item><title>${esc(it.titulo)}</title><link>${SITE}${BASE}/${it.slug}/</link><guid>${SITE}${BASE}/${it.slug}/</guid><pubDate>${new Date(it.data + 'T12:00:00Z').toUTCString()}</pubDate><category>${esc(it.categoria)}</category><description>${esc(it.resumo)}</description></item>`,
   )
   .join('\n')}
 </channel></rss>
 `,
 );
-
-// Índice leve para o Aura (cartão "Últimas notícias").
 write(
   `${BASE}/noticias.json`,
   JSON.stringify(
     {
       atualizado_em: new Date().toISOString(),
-      itens: items.slice(0, 12).map((it) => ({
+      itens: ALL.slice(0, 12).map((it) => ({
         titulo: it.titulo,
         resumo: it.resumo,
         fonte: it.fonte,
@@ -276,7 +546,6 @@ write(
     2,
   ),
 );
-
 write('index.html', `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${BASE}/"><link rel="canonical" href="${SITE}${BASE}/">`);
 
-console.log(`OK: ${items.length} notícias em dist/`);
+console.log(`OK: ${ALL.length} notícias, ${CATS.length} categorias, ${totalPages} página(s) em dist/`);
