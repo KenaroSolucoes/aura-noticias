@@ -1,5 +1,5 @@
 ---
-titulo: Suframa: importações com anuência prévia já podem ser registradas na Duimp
+titulo: Suframa: anuência prévia já pode ser registrada na Duimp
 resumo: Desde 13/10/2026 as importações sujeitas à anuência prévia da Suframa podem ser registradas na Duimp. O comunicado prevê o desligamento da DI em 10/12/2026 e exige LPCO prévio.
 fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-104

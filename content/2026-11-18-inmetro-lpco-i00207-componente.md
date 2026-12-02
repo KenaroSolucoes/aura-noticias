@@ -1,5 +1,5 @@
 ---
-titulo: Inmetro: LPCO I00207 muda de nome e passa a valer para componentes
+titulo: Inmetro: LPCO I00207 muda de nome e vale p/ componentes
 resumo: A partir de 23/11/2026 o modelo de LPCO I00207 do Inmetro ganha nova denominação e atributos ajustados para conjuntos e para componentes de mercadoria principal não controlada.
 fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-109

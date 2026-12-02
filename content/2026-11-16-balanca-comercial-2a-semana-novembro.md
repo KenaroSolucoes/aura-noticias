@@ -1,5 +1,5 @@
 ---
-titulo: Balança comercial tem superávit de US$ 1,979 bi na 2ª semana de novembro
+titulo: Balança: superávit de US$ 1,979 bi na 2ª semana de novembro
 resumo: A Secex registrou exportações de US$ 8,09 bi e importações de US$ 6,11 bi na semana. O MDIC projeta superávit de US$ 84,4 bi em 2026.
 fonte: Canal Rural (dados Secex/MDIC)
 fonte_url: https://www.canalrural.com.br/economia/superavit-da-balanca-comercial-soma-us-1979-bilhao-na-2a-semana-de-novembro/

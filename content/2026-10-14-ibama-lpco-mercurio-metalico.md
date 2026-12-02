@@ -1,5 +1,5 @@
 ---
-titulo: Ibama: novo modelo de LPCO para mercúrio metálico vale desde 26/10/2026
+titulo: Ibama: novo LPCO de mercúrio metálico vale desde 26/10
 resumo: O LPCO de mercúrio metálico (TA I1082, modelo I00111) perde atributos, passa a aceitar um item por registro, ganha validade de até um ano e permite recurso contra indeferimento.
 fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-105

@@ -1,5 +1,5 @@
 ---
-titulo: MDIC reage à recomendação dos EUA de tarifas sobre aeronaves e açúcar do Brasil
+titulo: MDIC reage à recomendação de tarifas dos EUA
 resumo: Em nota de 25/11, o governo diz que o USTR recomendou novas tarifas sobre aeronaves e açúcar brasileiros e que não cederá, sem descartar OMC ou reciprocidade.
 fonte: MDIC
 fonte_url: https://www.gov.br/mdic/pt-br/assuntos/noticias/2026/novembro/nota-sobre-as-tarifas-dos-estados-unidos-para-aeronaves-e-acucar-brasileiro

@@ -1,5 +1,5 @@
 ---
-titulo: Duimp: empresas com habilitação Limitada passam a poder registrar
+titulo: Duimp: habilitação Limitada já permite registrar
 resumo: Coana e Secex informam que empresas habilitadas na modalidade Limitada já podem registrar a Duimp. O comunicado cita 1º/12/2026 como data limite para uso da DI por essas empresas.
 fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-107

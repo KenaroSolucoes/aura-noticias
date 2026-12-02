@@ -1,5 +1,5 @@
 ---
-titulo: Governo conclui implantação do Portal Único de Comércio Exterior em dezembro
+titulo: Portal Único: governo conclui implantação em dezembro
 resumo: Segundo o MDIC, o prazo médio caiu de 17 para 6,8 dias na importação e de 13 para 4,5 dias na exportação. A meta é chegar a 5 dias em 2027.
 fonte: MDIC
 fonte_url: https://www.gov.br/mdic/pt-br/assuntos/noticias/2026/novembro/governo-federal-conclui-implantacao-do-portal-unico-de-comercio-exterior-em-dezembro

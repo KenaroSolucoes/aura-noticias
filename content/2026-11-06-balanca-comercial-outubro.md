@@ -1,5 +1,5 @@
 ---
-titulo: Balança comercial tem o maior superávit para outubro em 37 anos
+titulo: Balança comercial: maior superávit de outubro em 37 anos
 resumo: Em outubro as exportações superaram as importações em US$ 9,32 bi, o melhor resultado para o mês desde 1989. O MDIC revisou a projeção anual para US$ 84,4 bi.
 fonte: Tribuna do Sertão (dados MDIC)
 fonte_url: https://www.tribunadosertao.com.br/geral/2026/11/06/1015483-balanca-comercial-tem-maior-superavit-para-outubro-desde-1989

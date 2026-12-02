@@ -1,5 +1,5 @@
 ---
-titulo: Inmetro deixa de exigir anuência para 7 NCMs e muda atributos do catálogo
+titulo: Inmetro tira anuência de 7 NCMs e muda atributos
 resumo: Desde 17/11/2026 sete NCMs saem do controle do Inmetro e alguns atributos de utensílios de cozinha e máquinas de sorvete foram alterados no catálogo de produtos.
 fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-108

@@ -1,5 +1,5 @@
 ---
-titulo: Conselho da Suframa aprova 55 projetos com R$ 1,31 bi de investimentos
+titulo: Suframa aprova 55 projetos com R$ 1,31 bi em investimentos
 resumo: Na 325ª reunião, em 26/11, o conselho aprovou projetos de implantação e de diversificação para a Zona Franca de Manaus, com faturamento estimado de R$ 7,55 bi.
 fonte: MDIC (Suframa)
 fonte_url: https://www.gov.br/mdic/pt-br/assuntos/noticias/2026/novembro/conselho-da-suframa-aprova-55-projetos-com-indicacao-de-r-1-31-bi-de-investimentos

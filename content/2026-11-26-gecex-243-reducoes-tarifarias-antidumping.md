@@ -1,5 +1,5 @@
 ---
-titulo: Gecex reduz tarifas de importação e aplica antidumping em reunião de 26/11
+titulo: Gecex reduz tarifas e aplica antidumping em 26/11
 resumo: A 243ª reunião do Gecex tratou de reduções de imposto de importação, de antidumping sobre laminados da China e de proteção à indústria nacional.
 fonte: MDIC (Camex/Gecex)
 fonte_url: https://www.gov.br/mdic/pt-br/assuntos/noticias/2026/novembro/gecex-delibera-sobre-reducoes-tarifarias-e-medidas-de-defesa-comercial

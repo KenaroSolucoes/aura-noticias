@@ -1,5 +1,5 @@
 ---
-titulo: NPI: DI para fins cambiais não se aplica a regimes aduaneiros especiais
+titulo: NPI: DI cambial não vale para regimes aduaneiros especiais
 resumo: O Siscomex informou que a exigência de registrar DI para fins cambiais nos regimes especiais não tem aplicação no Novo Processo de Importação. Entreposto, Recof e Lojas Francas estão entre os regimes citados.
 fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-106

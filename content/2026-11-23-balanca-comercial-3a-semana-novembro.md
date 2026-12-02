@@ -1,5 +1,5 @@
 ---
-titulo: Balança comercial tem superávit de US$ 3,1 bi na 3ª semana de novembro
+titulo: Balança: superávit de US$ 3,1 bi na 3ª semana de novembro
 resumo: A Secex/MDIC registrou exportações de US$ 8,5 bi e importações de US$ 5,4 bi na semana. No ano, o saldo chega a US$ 77,3 bi.
 fonte: MDIC (Secex)
 fonte_url: https://www.gov.br/mdic/pt-br/assuntos/noticias/2026/novembro/brasil-registra-superavit-de-us-3-1-bi-na-terceira-semana-de-novembro

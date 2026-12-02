@@ -487,7 +487,7 @@ for (const it of ALL) {
   write(
     `${BASE}/${it.slug}/index.html`,
     page({
-      title: `${it.titulo} | AuraComex`,
+      title: it.titulo.length + 12 <= 66 ? `${it.titulo} | AuraComex` : it.titulo,
       desc: it.resumo,
       path: p,
       type: 'article',
