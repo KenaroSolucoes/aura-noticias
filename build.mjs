@@ -141,10 +141,10 @@ function photoFor(it) {
   return list[hash(it.slug) % list.length];
 }
 // foto por cima da capa SVG; se a foto falhar, some e a capa SVG aparece
-function cover(cat, label, id) {
+function cover(cat, label, id, alt) {
   const svg = coverSvg(cat, label);
   if (!id) return svg;
-  return svg + `<img class="ph" src="${pexels(id)}" alt="${esc(label)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  return svg + `<img class="ph" src="${pexels(id)}" alt="${esc(alt || label)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
 }
 let coverN = 0;
 function coverSvg(cat, label) {
@@ -300,7 +300,7 @@ function head({ active }) {
 function card(it) {
   const url = `${BASE}/${it.slug}/`;
   return `<article class="post">
-<a class="th" href="${url}" tabindex="-1" aria-hidden="true">${cover(it.cat, it.categoria, photoFor(it))}<span class="bd">${esc(it.categoria)}</span></a>
+<a class="th" href="${url}" tabindex="-1" aria-hidden="true">${cover(it.cat, it.categoria, photoFor(it), it.titulo)}<span class="bd">${esc(it.categoria)}</span></a>
 <div class="tx">
 <h2><a href="${url}">${esc(it.titulo)}</a></h2>
 <p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
@@ -332,6 +332,7 @@ function sidebar() {
 </aside>`;
 }
 
+function trimDesc(d, max = 155) { d = String(d || '').trim(); if (d.length <= max) return d; const c = d.slice(0, max - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '') + '…'; }
 const OG_DEFAULT = 'https://pqiuxojgjmqhdajdhgqk.supabase.co/storage/v1/object/public/company-logos/platform/logo-light.png';
 function page({ title, desc, path: p, main, jsonld, type = 'website', active = 'home', noindex = false, extraHead = '', script = '', image = '' }) {
   const url = SITE + p;
@@ -342,7 +343,7 @@ function page({ title, desc, path: p, main, jsonld, type = 'website', active = '
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<meta name="description" content="${esc(trimDesc(desc))}">
 <meta name="robots" content="${noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="application/rss+xml" title="${esc(NOME)}" href="${SITE}${BASE}/rss.xml">
@@ -498,7 +499,7 @@ for (const it of ALL) {
 <article class="a">
 <h1>${esc(it.titulo)}</h1>
 <p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
-<div class="th">${cover(it.cat, it.categoria, photoFor(it))}<span class="bd">${esc(it.categoria)}</span></div>
+<div class="th">${cover(it.cat, it.categoria, photoFor(it), it.titulo)}<span class="bd">${esc(it.categoria)}</span></div>
 <p class="cr">Imagem ilustrativa, de banco de imagens livre (<a href="https://www.pexels.com/" rel="noopener">Pexels</a>).</p>
 <p class="lead">${esc(it.resumo)}</p>
 ${md(it.body)}
