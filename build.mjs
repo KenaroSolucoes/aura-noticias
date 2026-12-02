@@ -115,29 +115,34 @@ const GLYPH = {
   globe: '<circle cx="50" cy="50" r="38"/><path d="M12 50h76"/><ellipse cx="50" cy="50" rx="18" ry="38"/><path d="M20 30q30 10 60 0M20 70q30-10 60 0"/>',
 };
 // Fotos reais: Pexels (licença livre, uso comercial, sem crédito obrigatório). IDs de fotos.
-const PHOTOS = {
-  licenciamento: [5520296, 7545311, 8296953],
-  duimp: [7970812, 5273559, 8085931],
-  'regimes-aduaneiros': [30625283, 34221998, 7857567],
-  'balanca-comercial': [8828607, 8828605, 19342693],
-  portos: [6595779, 36652835, 34168857, 30748600],
-  frete: [30748600, 34168857, 6595779],
-  tributacao: [8296953, 7545311],
-  'acordos-comerciais': [8828605, 8828607],
-};
+// Escolha por tema: lê título + resumo + categoria. Sem tema claro, usa foto neutra (globo/mapa).
+const THEMES = [
+  { nome: 'porto', ids: [6595779, 36652835, 34168857, 30748600],
+    re: /\b(porto|portuari|terminal|conteiner|navio|maritim|cabotagem|antaq|santos|paranagua|tecon|frete maritimo)/ },
+  { nome: 'armazem', ids: [30625283, 34221998],
+    re: /\b(armazem|armazens|recinto|recintos|entreposto|deposito alfandegado|drawback|reporto|recof|admissao temporaria|zona franca|redex|estoque)/ },
+  { nome: 'financeiro', ids: [7545311, 8296953],
+    re: /\b(tribut|imposto|icms|pis|cofins|ipi|aliquota|cambio|cambial|pagamento|taxa|antidumping|multa|custo|valor aduaneiro)/ },
+  { nome: 'documentos', ids: [5520296, 7970812, 5273559, 8085931],
+    re: /\b(licenc|lpco|duimp|di\b|anuencia|inmetro|anvisa|ibama|portaria|instrucao normativa|siscomex|ncm|atributo|habilita|certificad|declaracao|procedimento)/ },
+  { nome: 'mundo', ids: [8828607, 8828605, 19342693],
+    re: /\b(balanca|exporta|importa|acordo|mercosul|tarifa externa|pais|paises|mercado externo|superavit|deficit|comercio exterior)/ },
+];
+const NEUTRO = [19342693, 8828607]; // globo/mapa: tema geral de comex, sem aludir a outra área
+const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const pexels = (id, w = 800) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
-function pickPhoto(cat, key, over) {
-  if (over) return Number(over);
-  const list = PHOTOS[cat];
-  if (!list || !list.length) return null;
-  let h = 0;
-  for (const c of String(key || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return list[h % list.length];
+function hash(k) { let h = 0; for (const c of String(k || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+// frontmatter `imagem: <id Pexels>` manda; senão tema por palavras; senão neutra.
+function photoFor(it) {
+  if (it.imagem) return Number(it.imagem);
+  const txt = norm(`${it.titulo} ${it.resumo} ${it.categoria}`);
+  const t = THEMES.find((x) => x.re.test(txt));
+  const list = t ? t.ids : NEUTRO;
+  return list[hash(it.slug) % list.length];
 }
 // foto por cima da capa SVG; se a foto falhar, some e a capa SVG aparece
-function cover(cat, label, key, over) {
+function cover(cat, label, id) {
   const svg = coverSvg(cat, label);
-  const id = pickPhoto(cat, key, over);
   if (!id) return svg;
   return svg + `<img class="ph" src="${pexels(id)}" alt="${esc(label)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
 }
@@ -292,7 +297,7 @@ function head({ active }) {
 function card(it) {
   const url = `${BASE}/${it.slug}/`;
   return `<article class="post">
-<a class="th" href="${url}" tabindex="-1" aria-hidden="true">${cover(it.cat, it.categoria, it.slug, it.imagem)}<span class="bd">${esc(it.categoria)}</span></a>
+<a class="th" href="${url}" tabindex="-1" aria-hidden="true">${cover(it.cat, it.categoria, photoFor(it))}<span class="bd">${esc(it.categoria)}</span></a>
 <div class="tx">
 <h2><a href="${url}">${esc(it.titulo)}</a></h2>
 <p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
@@ -306,7 +311,7 @@ function sidebar() {
   const top = ALL.slice(0, 5);
   const first = top[0];
   const rankFirst = first
-    ? `<li class="top1" style="display:block;border:0;padding:0 0 14px"><a class="th" href="${BASE}/${first.slug}/" tabindex="-1" aria-hidden="true">${cover(first.cat, first.categoria, first.slug, first.imagem)}<span class="bd">${esc(first.categoria)}</span></a><a class="tt" href="${BASE}/${first.slug}/">${esc(first.titulo)}</a></li>`
+    ? `<li class="top1" style="display:block;border:0;padding:0 0 14px"><a class="th" href="${BASE}/${first.slug}/" tabindex="-1" aria-hidden="true">${cover(first.cat, first.categoria, photoFor(first))}<span class="bd">${esc(first.categoria)}</span></a><a class="tt" href="${BASE}/${first.slug}/">${esc(first.titulo)}</a></li>`
     : '';
   const rest = top
     .slice(1)
@@ -478,7 +483,7 @@ for (const it of ALL) {
 <article class="a">
 <h1>${esc(it.titulo)}</h1>
 <p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
-<div class="th">${cover(it.cat, it.categoria, it.slug, it.imagem)}<span class="bd">${esc(it.categoria)}</span></div>
+<div class="th">${cover(it.cat, it.categoria, photoFor(it))}<span class="bd">${esc(it.categoria)}</span></div>
 <p class="cr">Imagem ilustrativa, de banco de imagens livre (<a href="https://www.pexels.com/" rel="noopener">Pexels</a>).</p>
 <p class="lead">${esc(it.resumo)}</p>
 ${md(it.body)}
