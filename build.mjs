@@ -117,13 +117,13 @@ const GLYPH = {
 // Fotos reais: Pexels (licença livre, uso comercial, sem crédito obrigatório). IDs de fotos.
 // Escolha por tema: lê título + resumo + categoria. Sem tema claro, usa foto neutra (globo/mapa).
 const THEMES = [
-  { nome: 'porto', ids: [6595779, 36652835, 34168857, 30748600],
+  { nome: 'porto', ids: [6595779, 36652835, 34168857],
     re: /\b(porto|portuari|terminal|conteiner|navio|maritim|cabotagem|antaq|santos|paranagua|tecon|frete maritimo)/ },
   { nome: 'armazem', ids: [30625283, 34221998],
     re: /\b(armazem|armazens|recinto|recintos|entreposto|deposito alfandegado|drawback|reporto|recof|admissao temporaria|zona franca|redex|estoque)/ },
   { nome: 'financeiro', ids: [7545311, 8296953],
     re: /\b(tribut|imposto|icms|pis|cofins|ipi|aliquota|cambio|cambial|pagamento|taxa|antidumping|multa|custo|valor aduaneiro)/ },
-  { nome: 'documentos', ids: [5520296, 7970812, 5273559, 8085931],
+  { nome: 'documentos', ids: [5520296, 5273559, 8085931],
     re: /\b(licenc|lpco|duimp|di\b|anuencia|inmetro|anvisa|ibama|portaria|instrucao normativa|siscomex|ncm|atributo|habilita|certificad|declaracao|procedimento)/ },
   { nome: 'mundo', ids: [8828607, 8828605, 19342693],
     re: /\b(balanca|exporta|importa|acordo|mercosul|tarifa externa|pais|paises|mercado externo|superavit|deficit|comercio exterior)/ },
