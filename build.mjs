@@ -114,8 +114,35 @@ const GLYPH = {
   pct: '<circle cx="30" cy="30" r="10"/><circle cx="70" cy="70" r="10"/><path d="M78 20 22 80"/>',
   globe: '<circle cx="50" cy="50" r="38"/><path d="M12 50h76"/><ellipse cx="50" cy="50" rx="18" ry="38"/><path d="M20 30q30 10 60 0M20 70q30-10 60 0"/>',
 };
+// Fotos reais: Pexels (licença livre, uso comercial, sem crédito obrigatório). IDs de fotos.
+const PHOTOS = {
+  licenciamento: [5520296, 7545311, 8296953],
+  duimp: [7970812, 5273559, 8085931],
+  'regimes-aduaneiros': [30625283, 34221998, 7857567],
+  'balanca-comercial': [8828607, 8828605, 19342693],
+  portos: [6595779, 36652835, 34168857, 30748600],
+  frete: [30748600, 34168857, 6595779],
+  tributacao: [8296953, 7545311],
+  'acordos-comerciais': [8828605, 8828607],
+};
+const pexels = (id, w = 800) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+function pickPhoto(cat, key, over) {
+  if (over) return Number(over);
+  const list = PHOTOS[cat];
+  if (!list || !list.length) return null;
+  let h = 0;
+  for (const c of String(key || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}
+// foto por cima da capa SVG; se a foto falhar, some e a capa SVG aparece
+function cover(cat, label, key, over) {
+  const svg = coverSvg(cat, label);
+  const id = pickPhoto(cat, key, over);
+  if (!id) return svg;
+  return svg + `<img class="ph" src="${pexels(id)}" alt="${esc(label)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+}
 let coverN = 0;
-function cover(cat, label) {
+function coverSvg(cat, label) {
   const [a, b, g] = COVERS[cat] || ['#0b1f3a', '#13315c', 'globe'];
   const id = 'g' + ++coverN;
   return `<svg class="cv" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="640" height="360" fill="url(#${id})"/><circle cx="560" cy="50" r="150" fill="#fff" opacity=".06"/><circle cx="80" cy="330" r="130" fill="#fff" opacity=".05"/><g transform="translate(250 90) scale(1.4)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92">${GLYPH[g]}</g></svg>`;
@@ -166,6 +193,8 @@ nav.menu .sf{width:260px;margin:8px 0}
 @media(max-width:640px){.post{grid-template-columns:1fr;gap:14px}}
 .th{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:2px;background:var(--navy)}
 .cv{width:100%;height:100%;display:block}
+.cr{font-size:12px;color:#6b7a90;margin:-18px 0 20px}
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .bd{position:absolute;left:0;top:14px;background:var(--cyan);color:var(--navy);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:4px 12px}
 .post h2{font-size:25px;line-height:1.25;margin:0 0 10px}
 .post h2 a{color:var(--navy);text-decoration:none}
@@ -263,7 +292,7 @@ function head({ active }) {
 function card(it) {
   const url = `${BASE}/${it.slug}/`;
   return `<article class="post">
-<a class="th" href="${url}" tabindex="-1" aria-hidden="true">${cover(it.cat, it.categoria)}<span class="bd">${esc(it.categoria)}</span></a>
+<a class="th" href="${url}" tabindex="-1" aria-hidden="true">${cover(it.cat, it.categoria, it.slug, it.imagem)}<span class="bd">${esc(it.categoria)}</span></a>
 <div class="tx">
 <h2><a href="${url}">${esc(it.titulo)}</a></h2>
 <p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
@@ -277,7 +306,7 @@ function sidebar() {
   const top = ALL.slice(0, 5);
   const first = top[0];
   const rankFirst = first
-    ? `<li class="top1" style="display:block;border:0;padding:0 0 14px"><a class="th" href="${BASE}/${first.slug}/" tabindex="-1" aria-hidden="true">${cover(first.cat, first.categoria)}<span class="bd">${esc(first.categoria)}</span></a><a class="tt" href="${BASE}/${first.slug}/">${esc(first.titulo)}</a></li>`
+    ? `<li class="top1" style="display:block;border:0;padding:0 0 14px"><a class="th" href="${BASE}/${first.slug}/" tabindex="-1" aria-hidden="true">${cover(first.cat, first.categoria, first.slug, first.imagem)}<span class="bd">${esc(first.categoria)}</span></a><a class="tt" href="${BASE}/${first.slug}/">${esc(first.titulo)}</a></li>`
     : '';
   const rest = top
     .slice(1)
@@ -449,7 +478,8 @@ for (const it of ALL) {
 <article class="a">
 <h1>${esc(it.titulo)}</h1>
 <p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
-<div class="th">${cover(it.cat, it.categoria)}<span class="bd">${esc(it.categoria)}</span></div>
+<div class="th">${cover(it.cat, it.categoria, it.slug, it.imagem)}<span class="bd">${esc(it.categoria)}</span></div>
+<p class="cr">Imagem ilustrativa, de banco de imagens livre (<a href="https://www.pexels.com/" rel="noopener">Pexels</a>).</p>
 <p class="lead">${esc(it.resumo)}</p>
 ${md(it.body)}
 <div class="src"><strong>Fonte:</strong> <a href="${esc(it.fonte_url)}" rel="noopener">${esc(it.fonte)}</a>. Confira sempre o texto original antes de agir.</div>
