@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = 'https://auracomex.app';
+const SITE = 'https://www.auracomex.app';
 const BASE = '/noticias';
 const NOME = 'Notícias de comércio exterior | AuraComex';
 const SLOGAN = 'Quem move o comex, move com Aura.';
