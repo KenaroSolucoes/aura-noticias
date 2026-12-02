@@ -332,8 +332,10 @@ function sidebar() {
 </aside>`;
 }
 
-function page({ title, desc, path: p, main, jsonld, type = 'website', active = 'home', noindex = false, extraHead = '', script = '' }) {
+const OG_DEFAULT = 'https://pqiuxojgjmqhdajdhgqk.supabase.co/storage/v1/object/public/company-logos/platform/logo-light.png';
+function page({ title, desc, path: p, main, jsonld, type = 'website', active = 'home', noindex = false, extraHead = '', script = '', image = '' }) {
   const url = SITE + p;
+  const ogImg = image || OG_DEFAULT;
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -350,7 +352,11 @@ function page({ title, desc, path: p, main, jsonld, type = 'website', active = '
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${esc(ogImg)}">
+<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(ogImg)}">
 <meta name="theme-color" content="#0e2b36">
 <link rel="icon" type="image/png" sizes="32x32" href="https://auracomex.app/favicon-32x32.png">
 <link rel="apple-touch-icon" href="https://auracomex.app/apple-touch-icon.png">
@@ -457,6 +463,7 @@ for (const it of ALL) {
       '@type': 'NewsArticle',
       headline: it.titulo,
       description: it.resumo,
+      image: [pexels(photoFor(it), 1200)],
       datePublished: it.data,
       dateModified: it.data,
       inLanguage: 'pt-BR',
@@ -484,6 +491,8 @@ for (const it of ALL) {
       path: p,
       type: 'article',
       active: it.cat,
+      image: pexels(photoFor(it), 1200),
+      extraHead: `<meta property="article:published_time" content="${it.data}">\n<meta property="article:section" content="${esc(it.categoria)}">`,
       jsonld,
       main: `<p class="crumb"><a href="${BASE}/">Notícias</a> &rsaquo; <a href="${BASE}/categoria/${it.cat}/">${esc(it.categoria)}</a></p>
 <article class="a">
