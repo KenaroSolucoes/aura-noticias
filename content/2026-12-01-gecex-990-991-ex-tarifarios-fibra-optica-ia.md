@@ -1,5 +1,5 @@
 ---
-titulo: Gecex publica ex-tarifários para fibra óptica e módulos de IA
+titulo: Resolução Gecex 990 e 991: ex-tarifário de fibra óptica e IA
 resumo: As Resoluções Gecex 990 e 991, de 30/11/2026, saíram no DOU em 01/12 e incluem ex-tarifários até 30/11/2028; uma delas exclui um ex de placas para estações 4G/5G.
 fonte: TeleSíntese (atos do Gecex/Camex publicados no DOU)
 fonte_url: https://telesintese.com.br/camex-concede-ex-tarifarios-para-equipamentos-de-fibra-optica-e-ia
