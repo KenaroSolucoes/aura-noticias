@@ -1,6 +1,6 @@
 ---
-titulo: Resolução Gecex 998: II sobe para 30% e 35% em três itens
-resumo: Resolução Gecex 998 eleva o imposto de importação de correias e tecidos para 30% desde 10/12 e de vidro flotado para 35% a partir de 26/12.
+titulo: Resolução Gecex 998: correias, tecidos e vidro com II maior
+resumo: Gecex 998 eleva o II de correias (4010.11.00) e tecidos (5407.20.00) a 30% desde 10/12 e do vidro flotado (7005.29.00) a 35% em 26/12.
 fonte: O Povo (Agência Estado)
 fonte_url: https://www.opovo.com.br/noticias/economia/2026/12/09/brasil-eleva-tarifa-de-importacao-de-mais-tres-produtos-em-meio-a-protecionismo-global.html
 data: 2026-12-09
