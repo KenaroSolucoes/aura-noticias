@@ -11,7 +11,7 @@ const NOME = 'Notícias de comércio exterior | AuraComex';
 const SLOGAN = 'Quem move o comex, move com Aura.';
 const EMAIL = 'contato@auracomex.app';
 // Perfil do AuraComex no Instagram (ex.: 'https://www.instagram.com/usuario/'). Vazio = links não aparecem.
-const INSTAGRAM = '';
+const INSTAGRAM = 'https://www.instagram.com/auracomex/';
 const PER = 10; // notícias por página na home
 
 const root = path.dirname(fileURLToPath(import.meta.url));
