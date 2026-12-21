@@ -10,6 +10,8 @@ const BASE = '/noticias';
 const NOME = 'Notícias de comércio exterior | AuraComex';
 const SLOGAN = 'Quem move o comex, move com Aura.';
 const EMAIL = 'contato@auracomex.app';
+// Perfil do AuraComex no Instagram (ex.: 'https://www.instagram.com/usuario/'). Vazio = links não aparecem.
+const INSTAGRAM = 'https://www.instagram.com/auracomex/';
 const PER = 10; // notícias por página na home
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -290,7 +292,7 @@ function head({ active }) {
 <span class="tk" id="usd" hidden><b>DÓLAR (PTAX)</b><i class="pill">Venda</i><span id="usd-v"></span><i class="pill">Compra</i><span id="usd-c"></span></span>
 <span class="tk" id="eur" hidden><b>EURO (PTAX)</b><i class="pill">Venda</i><span id="eur-v"></span><i class="pill">Compra</i><span id="eur-c"></span></span>
 </div></div>
-<div class="bar2"><div class="wrap"><a class="c" href="mailto:${EMAIL}">Contato</a><a class="p" href="${SITE}">Conheça o AuraComex</a></div></div>
+<div class="bar2"><div class="wrap"><a class="c" href="mailto:${EMAIL}">Contato</a>${INSTAGRAM ? `<a class="c" href="${INSTAGRAM}" rel="noopener">Instagram</a>` : ''}<a class="p" href="${SITE}">Conheça o AuraComex</a></div></div>
 <div class="logo"><div class="wrap"><a href="${BASE}/"><span class="em"><img src="https://pqiuxojgjmqhdajdhgqk.supabase.co/storage/v1/object/public/company-logos/platform/logo-light.png" alt="" width="166" height="166"></span><span><span class="t1">Aura<span> comex</span><em>Notícias</em></span><span class="t2">Comércio exterior, com o que muda na prática</span></span></a></div></div>
 <nav class="menu"><div class="wrap"><ul>${menu}</ul>
 <form class="sf" action="${BASE}/busca/" method="get" role="search"><input type="search" name="q" placeholder="Buscar…" aria-label="Buscar notícias"><button type="submit" aria-label="Buscar">${SEARCH_SVG}</button></form>
@@ -376,7 +378,7 @@ ${main}
 </main>
 ${sidebar()}
 </div>
-<footer><div class="wrap"><div><strong>AuraComex Notícias</strong><br>${esc(SLOGAN)}</div><div>© AuraComex, um produto Kenaro Soluções Ltda.<br><a href="${SITE}">auracomex.app</a> · <a href="${BASE}/rss.xml">RSS</a> · <a href="mailto:${EMAIL}">${EMAIL}</a></div></div></footer>
+<footer><div class="wrap"><div><strong>AuraComex Notícias</strong><br>${esc(SLOGAN)}</div><div>© AuraComex, um produto Kenaro Soluções Ltda.<br><a href="${SITE}">auracomex.app</a> · <a href="${BASE}/rss.xml">RSS</a>${INSTAGRAM ? ` · <a href="${INSTAGRAM}" rel="noopener">Instagram</a>` : ''} · <a href="mailto:${EMAIL}">${EMAIL}</a></div></div></footer>
 <script>${TICKER_JS}</script>
 ${script}
 </body>
@@ -504,7 +506,7 @@ for (const it of ALL) {
 <p class="lead">${esc(it.resumo)}</p>
 ${md(it.body)}
 <div class="src"><strong>Fonte:</strong> <a href="${esc(it.fonte_url)}" rel="noopener">${esc(it.fonte)}</a>. Confira sempre o texto original antes de agir.</div>
-<div class="share"><a href="https://wa.me/?text=${shareTxt}%20${shareUrl}" rel="noopener">Enviar no WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" rel="noopener">Compartilhar no LinkedIn</a></div>
+<div class="share"><a href="https://wa.me/?text=${shareTxt}%20${shareUrl}" rel="noopener">Enviar no WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" rel="noopener">Compartilhar no LinkedIn</a>${INSTAGRAM ? `<a href="${INSTAGRAM}" rel="noopener">Siga o AuraComex no Instagram</a>` : ''}</div>
 <p class="aviso">Conteúdo informativo, resumido pela equipe AuraComex a partir da fonte indicada. Não substitui a consulta ao texto oficial nem a orientação de um profissional habilitado.</p>
 </article>
 ${rel.length ? `<section class="rel"><h2 class="sec">Leia também</h2>${rel.map(card).join('\n')}</section>` : ''}`,
