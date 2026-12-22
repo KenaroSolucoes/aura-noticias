@@ -5,6 +5,7 @@ fonte: Siscomex – Comunicado Importação nº 110/2026
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-110
 data: 2026-12-04
 categoria: Defesa comercial
+atos: Portaria Secex 553; Siscomex Importação 110/2026
 ---
 ## O que muda
 

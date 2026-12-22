@@ -5,6 +5,7 @@ fonte: MDIC, em reprodução do Conexão MT
 fonte_url: https://conexaomt.com/economia/governo-amplia-selo-digital-do-inmetro-para-mais-sete-categorias-de-produtos-e-facilita-combate-a-falsificacoes/
 data: 2026-12-10
 categoria: Licenciamento
+atos: Portaria Inmetro 715
 ---
 ## O que muda
 
@@ -31,3 +32,11 @@ Prazos informados:
 - Quem importa esses produtos deve combinar com o fabricante no exterior a aplicação do novo selo antes dos embarques que chegarão a partir de julho de 2027.
 - Segundo o anúncio, deixar de registrar os selos no aplicativo pode levar à negativa de novas autorizações de compra de selos, além de outras medidas administrativas.
 - O anúncio não informa NCMs. Confira o enquadramento de cada item no texto da portaria. Fonte original: [nota do MDIC](https://www.gov.br/mdic/pt-br/assuntos/noticias/2026/dezembro/governo-amplia-selo-digital-do-inmetro-para-mais-sete-categorias-de-produtos-e-facilita-combate-a-falsificacoes).
+
+## Perguntas e respostas
+
+### Quando o importador precisa cumprir as novas regras?
+A partir de 01/07/2027 só podem ser fabricados e importados produtos que atendam aos novos requisitos. Lâmpadas e luminárias LED têm prazos próprios.
+
+### Até quando o estoque antigo pode ser vendido?
+Só produtos adequados podem ser vendidos no mercado nacional a partir de 31/07/2028.

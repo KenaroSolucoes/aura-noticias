@@ -5,6 +5,7 @@ fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-105
 data: 2026-10-14
 categoria: Licenciamento
+atos: Siscomex Importação 105/2026
 ---
 ## O que muda
 

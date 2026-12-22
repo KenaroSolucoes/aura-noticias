@@ -5,6 +5,7 @@ fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-104
 data: 2026-10-08
 categoria: Duimp
+atos: Siscomex Importação 104/2026
 ---
 ## O que muda
 

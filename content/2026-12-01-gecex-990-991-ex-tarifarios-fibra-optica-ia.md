@@ -5,6 +5,7 @@ fonte: TeleSíntese (atos do Gecex/Camex publicados no DOU)
 fonte_url: https://telesintese.com.br/camex-concede-ex-tarifarios-para-equipamentos-de-fibra-optica-e-ia
 data: 2026-12-01
 categoria: Tributação
+atos: Resolução Gecex 990; Resolução Gecex 991
 ---
 ## O que muda
 

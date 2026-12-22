@@ -44,6 +44,8 @@ function parse(file) {
   meta.slug = file.replace(/\.md$/, '');
   meta.cat = slugify(meta.categoria);
   meta.body = m[2].trim();
+  meta.atos = (meta.atos || '').split(';').map((a) => a.trim()).filter(Boolean);
+  meta.mod = meta.atualizado || meta.data;
   return meta;
 }
 
@@ -51,6 +53,7 @@ function inline(s) {
   let t = esc(s);
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+  t = t.replace(/\[([^\]]+)\]\((\/noticias\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
   return t;
 }
 
@@ -69,7 +72,10 @@ function md(body) {
       continue;
     }
     let m;
-    if ((m = line.match(/^##\s+(.*)/))) {
+    if ((m = line.match(/^###\s+(.*)/))) {
+      flush();
+      out.push(`<h3>${inline(m[1])}</h3>`);
+    } else if ((m = line.match(/^##\s+(.*)/))) {
       flush();
       out.push(`<h2>${inline(m[1])}</h2>`);
     } else if ((m = line.match(/^-\s+(.*)/))) {
@@ -247,8 +253,16 @@ article.a ul,article.a ol{padding-left:22px}
 .share{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
 .share a{background:#dde6e3;color:var(--ink);text-decoration:none;font-size:13px;padding:8px 14px;border-radius:4px}
 .aviso{font-size:13px;color:var(--mut);margin:22px 0}
+article.a h3{font:700 19px/1.3 var(--corpo);margin:1.3em 0 .2em;color:var(--navy)}
+.cta{margin:28px 0}
+.cta p{margin:0}
+.share button{background:#dde6e3;color:var(--ink);border:0;font:inherit;font-size:13px;padding:8px 14px;border-radius:4px;cursor:pointer}
+.atos{font-size:13.5px;color:var(--mut)}
+.lista{list-style:none;padding:0}
+.lista li{padding:12px 0;border-bottom:1px solid var(--line)}
 .rel{margin-top:34px}
 .rel .post{margin-bottom:22px}
+@media(max-width:560px){.logo a{gap:10px}.logo .em{width:56px;height:56px}.logo .em img{width:122px;height:122px;margin:-6px 0 0 -33px}.logo .t1{font-size:28px}.logo .t1 em{margin-left:6px}.logo .t2{font-size:13px}.logo a>span:last-child{min-width:0}}
 footer{background:var(--navy);color:#cbd6e6;padding:34px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 footer a{color:#fff}
@@ -329,6 +343,7 @@ function sidebar() {
 <section class="w"><h3 class="sec">Pesquisar</h3><form class="sf" action="${BASE}/busca/" method="get" role="search"><input type="search" name="q" placeholder="Buscar notícias…" aria-label="Buscar notícias"><button type="submit" aria-label="Buscar">${SEARCH_SVG}</button></form></section>
 <section class="w"><h3 class="sec">Quem somos</h3><p>Notícias de comércio exterior com o que muda na prática, de segunda a sexta. Resumimos comunicados do Siscomex, regras de importação e exportação, Duimp, licenciamento e números do comércio, sempre com link para a fonte oficial. Um serviço do AuraComex, o sistema de gestão de frete e comex da Kenaro.</p></section>
 <section class="w"><h3 class="sec">Em destaque</h3><ul class="rank">${rankFirst}${rest}</ul></section>
+<section class="w"><h3 class="sec">Atos citados</h3><p><a href="${BASE}/atos/">Resoluções, portarias, decretos e comunicados já noticiados</a></p></section>
 <section class="w"><h3 class="sec">Categorias</h3><ul class="cats">${CATS.map((c) => `<li><a href="${BASE}/categoria/${c.cat}/">${esc(c.nome)}</a><span>(${c.n})</span></li>`).join('')}</ul></section>
 <section class="w box"><strong>Seus processos de importação e exportação em um só lugar.</strong><br>${esc(SLOGAN)}<br><a class="b" href="${SITE}">Conheça o AuraComex</a></section>
 </aside>`;
@@ -380,6 +395,8 @@ ${sidebar()}
 </div>
 <footer><div class="wrap"><div><strong>AuraComex Notícias</strong><br>${esc(SLOGAN)}</div><div>© AuraComex, um produto Kenaro Soluções Ltda.<br><a href="${SITE}">auracomex.app</a> · <a href="${BASE}/rss.xml">RSS</a>${INSTAGRAM ? ` · <a href="${INSTAGRAM}" rel="noopener">Instagram</a>` : ''} · <a href="mailto:${EMAIL}">${EMAIL}</a></div></div></footer>
 <script>${TICKER_JS}</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 ${script}
 </body>
 </html>
@@ -453,11 +470,42 @@ ${list.map(card).join('\n')}`,
   );
 }
 
+// Chamada para o AuraComex conforme o assunto da notícia
+const CTAS = {
+  tributacao: 'Mudou o tributo? No AuraComex você organiza a estimativa de custo e as taxas de cada processo de importação.',
+  'balanca-comercial': 'Com o volume em alta, centralize cotações e embarques em um só lugar no AuraComex.',
+  frete: 'Frete oscilando? No AuraComex suas cotações saem organizadas e com apresentação profissional.',
+  duimp: 'No AuraComex o embarque fica centralizado, com documentos e andamento de cada processo.',
+  licenciamento: 'Acompanhe cada processo com documentos e status em um só lugar no AuraComex.',
+};
+const CTA_PADRAO = 'O AuraComex centraliza seu embarque, da cotação à entrega ao importador.';
+
+// Atos (frontmatter `atos:`)
+const ATOS = new Map();
+for (const it of ALL) for (const a of it.atos) {
+  const k = slugify(a);
+  if (!ATOS.has(k)) ATOS.set(k, { nome: a, k, itens: [] });
+  ATOS.get(k).itens.push(it);
+}
+// Página própria só com 2 ou mais notícias, para não criar página fina
+const atoHref = (a) => (ATOS.get(slugify(a)).itens.length > 1 ? `${BASE}/ato/${slugify(a)}/` : `${BASE}/atos/#${slugify(a)}`);
+
+const palavras = (it) => new Set(norm(it.titulo).split(/[^a-z0-9]+/).filter((w) => w.length > 4));
+const ncms = (it) => new Set(it.body.match(/\b\d{4}\.\d{2}\.\d{2}\b/g) || []);
+const emComum = (a, b) => [...a].filter((x) => b.has(x)).length;
+function relacionadas(it) {
+  const at = new Set(it.atos), pw = palavras(it), nc = ncms(it);
+  return ALL.filter((x) => x.slug !== it.slug)
+    .map((x, i) => ({ x, i, s: 10 * emComum(at, new Set(x.atos)) + 5 * emComum(nc, ncms(x)) + 2 * emComum(pw, palavras(x)) + (x.cat === it.cat ? 3 : 0) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, 3)
+    .map((r) => r.x);
+}
+
 // Artigos
 for (const it of ALL) {
   const p = `${BASE}/${it.slug}/`;
-  const same = ALL.filter((x) => x.cat === it.cat && x.slug !== it.slug);
-  const rel = [...same, ...ALL.filter((x) => x.cat !== it.cat && x.slug !== it.slug)].slice(0, 3);
+  const rel = relacionadas(it);
   const shareUrl = encodeURIComponent(SITE + p);
   const shareTxt = encodeURIComponent(it.titulo);
   const jsonld = [
@@ -468,7 +516,7 @@ for (const it of ALL) {
       description: it.resumo,
       image: [pexels(photoFor(it), 1200)],
       datePublished: it.data,
-      dateModified: it.data,
+      dateModified: it.mod,
       inLanguage: 'pt-BR',
       articleSection: it.categoria,
       mainEntityOfPage: SITE + p,
@@ -495,21 +543,51 @@ for (const it of ALL) {
       type: 'article',
       active: it.cat,
       image: pexels(photoFor(it), 1200),
-      extraHead: `<meta property="article:published_time" content="${it.data}">\n<meta property="article:section" content="${esc(it.categoria)}">`,
+      extraHead: `<meta property="article:published_time" content="${it.data}">\n<meta property="article:section" content="${esc(it.categoria)}">\n<meta property="article:modified_time" content="${it.mod}">`,
       jsonld,
       main: `<p class="crumb"><a href="${BASE}/">Notícias</a> &rsaquo; <a href="${BASE}/categoria/${it.cat}/">${esc(it.categoria)}</a></p>
 <article class="a">
 <h1>${esc(it.titulo)}</h1>
-<p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))} · Fonte: ${esc(it.fonte)}</p>
+<p class="by">Por <b>Equipe AuraComex</b> · ${esc(dataBR(it.data))}${it.atualizado ? ` · <b>Atualizado em ${esc(dataBR(it.atualizado))}</b>` : ''} · Fonte: ${esc(it.fonte)}</p>
 <div class="th">${cover(it.cat, it.categoria, photoFor(it), it.titulo)}<span class="bd">${esc(it.categoria)}</span></div>
 <p class="cr">Imagem ilustrativa, de banco de imagens livre (<a href="https://www.pexels.com/" rel="noopener">Pexels</a>).</p>
 <p class="lead">${esc(it.resumo)}</p>
 ${md(it.body)}
 <div class="src"><strong>Fonte:</strong> <a href="${esc(it.fonte_url)}" rel="noopener">${esc(it.fonte)}</a>. Confira sempre o texto original antes de agir.</div>
-<div class="share"><a href="https://wa.me/?text=${shareTxt}%20${shareUrl}" rel="noopener">Enviar no WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" rel="noopener">Compartilhar no LinkedIn</a>${INSTAGRAM ? `<a href="${INSTAGRAM}" rel="noopener">Siga o AuraComex no Instagram</a>` : ''}</div>
+${it.atos.length ? `<p class="atos">Atos citados: ${it.atos.map((a) => `<a href="${atoHref(a)}">${esc(a)}</a>`).join(' · ')}</p>` : ''}
+<div class="box cta"><p><strong>${esc(CTAS[it.cat] || CTA_PADRAO)}</strong></p><a class="b" href="${SITE}">Conheça o AuraComex</a></div>
+<div class="share"><a href="https://wa.me/?text=${shareTxt}%20${shareUrl}" rel="noopener">Enviar no WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" rel="noopener">Compartilhar no LinkedIn</a><button type="button" onclick="var b=this;navigator.clipboard.writeText('${SITE + p}').then(function(){b.textContent='Link copiado'})">Copiar link</button>${INSTAGRAM ? `<a href="${INSTAGRAM}" rel="noopener">Siga o AuraComex no Instagram</a>` : ''}</div>
 <p class="aviso">Conteúdo informativo, resumido pela equipe AuraComex a partir da fonte indicada. Não substitui a consulta ao texto oficial nem a orientação de um profissional habilitado.</p>
 </article>
 ${rel.length ? `<section class="rel"><h2 class="sec">Leia também</h2>${rel.map(card).join('\n')}</section>` : ''}`,
+    }),
+  );
+}
+
+// Índice de atos e página por ato
+const listaNoticias = (itens) => itens.map((it) => `<a href="${BASE}/${it.slug}/">${esc(it.titulo)}</a> <small>(${esc(dataBR(it.data))})</small>`).join('<br>');
+const atosOrd = [...ATOS.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
+write(
+  `${BASE}/atos/index.html`,
+  page({
+    title: 'Resoluções Gecex, portarias e comunicados | AuraComex',
+    desc: 'Índice das Resoluções Gecex, portarias, decretos e comunicados do Siscomex noticiados pelo AuraComex, com link para cada notícia.',
+    path: `${BASE}/atos/`,
+    active: '',
+    main: `<h1 class="sec">Atos citados nas notícias</h1>
+<ul class="lista">${atosOrd.map((a) => `<li id="${a.k}"><strong>${esc(a.nome)}</strong><br>${listaNoticias(a.itens)}</li>`).join('\n')}</ul>`,
+  }),
+);
+const atosComPagina = atosOrd.filter((a) => a.itens.length > 1);
+for (const a of atosComPagina) {
+  write(
+    `${BASE}/ato/${a.k}/index.html`,
+    page({
+      title: `${a.nome}: o que foi noticiado | AuraComex`,
+      desc: `${a.nome}: notícias e o que muda na prática no comércio exterior.`,
+      path: `${BASE}/ato/${a.k}/`,
+      active: '',
+      main: `<h1 class="sec">${esc(a.nome)}</h1>\n${a.itens.map(card).join('\n')}`,
     }),
   );
 }
@@ -524,7 +602,7 @@ var out=document.getElementById('res');
 var terms=norm(p).split(/\s+/).filter(Boolean);
 if(!terms.length){out.innerHTML='<p>Digite um termo para buscar.</p>';return}
 fetch('/noticias/search-index.json').then(function(r){return r.json()}).then(function(list){
-var hits=list.filter(function(x){var t=norm(x.titulo+' '+x.resumo+' '+x.categoria);return terms.every(function(w){return t.indexOf(w)>-1})});
+var hits=list.filter(function(x){var t=norm(x.titulo+' '+x.resumo+' '+x.categoria+' '+x.atos);return terms.every(function(w){return t.indexOf(w)>-1})});
 out.innerHTML=hits.length?hits.map(function(x){return '<article class="post" style="display:block"><h2><a href="'+esc(x.url)+'">'+esc(x.titulo)+'</a></h2><p class="by">'+esc(x.categoria)+' · '+esc(x.data_fmt)+'</p><p class="ex">'+esc(x.resumo)+'</p></article>'}).join(''):'<p>Nada encontrado para "'+esc(p)+'".</p>';
 }).catch(function(){out.innerHTML='<p>Não foi possível carregar a busca agora.</p>'});
 })();`;
@@ -545,17 +623,19 @@ write(
 write(
   `${BASE}/search-index.json`,
   JSON.stringify(
-    ALL.map((it) => ({ titulo: it.titulo, resumo: it.resumo, categoria: it.categoria, data: it.data, data_fmt: dataBR(it.data), url: `${BASE}/${it.slug}/` })),
+    ALL.map((it) => ({ titulo: it.titulo, resumo: it.resumo, categoria: it.categoria, atos: it.atos.join(' '), data: it.data, data_fmt: dataBR(it.data), url: `${BASE}/${it.slug}/` })),
   ),
 );
 
 // Sitemap, RSS e índice para o Aura
-const lastmod = ALL[0]?.data;
+const lastmod = ALL.map((i) => i.mod).sort().pop();
 const urls = [
   { loc: `${SITE}${BASE}/`, lastmod },
   ...Array.from({ length: totalPages - 1 }, (_, i) => ({ loc: `${SITE}${homeHref(i + 2)}`, lastmod })),
   ...CATS.map((c) => ({ loc: `${SITE}${BASE}/categoria/${c.cat}/`, lastmod: ALL.find((i) => i.cat === c.cat).data })),
-  ...ALL.map((it) => ({ loc: `${SITE}${BASE}/${it.slug}/`, lastmod: it.data })),
+  { loc: `${SITE}${BASE}/atos/`, lastmod },
+  ...atosComPagina.map((a) => ({ loc: `${SITE}${BASE}/ato/${a.k}/`, lastmod })),
+  ...ALL.map((it) => ({ loc: `${SITE}${BASE}/${it.slug}/`, lastmod: it.mod })),
 ];
 write(
   `${BASE}/sitemap.xml`,
@@ -600,5 +680,15 @@ write(
   ),
 );
 write('index.html', `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${BASE}/"><link rel="canonical" href="${SITE}${BASE}/">`);
+
+// Links internos quebrados derrubam o build
+const quebrados = [];
+for (const f of fs.readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html'))) {
+  for (const [, href] of fs.readFileSync(path.join(dist, f), 'utf8').matchAll(/href="(\/noticias\/[^"#?]*)/g)) {
+    const alvo = path.join(dist, href.endsWith('/') ? href + 'index.html' : href);
+    if (!fs.existsSync(alvo)) quebrados.push(`${f} -> ${href}`);
+  }
+}
+if (quebrados.length) throw new Error('Links internos quebrados:\n' + [...new Set(quebrados)].join('\n'));
 
 console.log(`OK: ${ALL.length} notícias, ${CATS.length} categorias, ${totalPages} página(s) em dist/`);

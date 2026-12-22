@@ -5,6 +5,7 @@ fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-107
 data: 2026-11-16
 categoria: Duimp
+atos: Siscomex Importação 107/2026
 ---
 ## O que muda
 

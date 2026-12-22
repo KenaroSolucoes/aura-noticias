@@ -5,6 +5,7 @@ fonte: Agência Senado
 fonte_url: https://www12.senado.leg.br/noticias/materias/2026/12/15/medidas-de-apoio-a-industria-nacional-seguem-para-sancao
 data: 2026-12-15
 categoria: Acordos comerciais
+atos: PL 4.133/2023
 ---
 ## O que muda
 

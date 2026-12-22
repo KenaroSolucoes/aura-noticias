@@ -5,6 +5,7 @@ fonte: Planalto (Decreto nº 13.194/2026) e Receita Federal
 fonte_url: https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13194.htm
 data: 2026-12-02
 categoria: Tributação
+atos: Decreto 13.194
 ---
 ## O que muda
 

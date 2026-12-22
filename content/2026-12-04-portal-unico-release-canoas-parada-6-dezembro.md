@@ -5,6 +5,7 @@ fonte: Siscomex – Comunicado Sistemas nº 025/2026
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-sistemas/comunicados/sistemas-no-2026-025
 data: 2026-12-04
 categoria: Duimp
+atos: Siscomex Sistemas 025/2026
 ---
 ## O que muda
 

@@ -5,6 +5,7 @@ fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-109
 data: 2026-11-18
 categoria: Licenciamento
+atos: Siscomex Importação 109/2026
 ---
 ## O que muda
 

@@ -5,6 +5,7 @@ fonte: Portal Único Siscomex
 fonte_url: https://www.gov.br/siscomex/pt-br/noticias/noticias-siscomex-importacao/Comunicados/importacao-no-2026-106
 data: 2026-11-06
 categoria: Regimes aduaneiros
+atos: Siscomex Importação 106/2026
 ---
 ## O que muda
 
